@@ -98,7 +98,7 @@ export async function renderStoryCanvas(o: StoryOptions): Promise<HTMLCanvasElem
   const city = t.story.city.toLocaleUpperCase(o.lang === 'ky' ? 'ky' : o.lang);
   const subject = `${t.persona[o.persona]}  ·  ${copy.label}`;
   const hidden = tidy(t.story.hidden[o.persona]);
-  const packsLine = tidy(fmt(t.story.packs, { packs: formatInt(o.packs, o.lang), packWord: plural(o.lang, o.packs, t.units.pack) }));
+  const packsLine = tidy(fmt(t.story.packs, { period: copy.period, packs: formatInt(o.packs, o.lang), packWord: plural(o.lang, o.packs, t.units.pack) }));
   const slogan = tidy(quote(o.lang, t.share.slogan));
 
   await ensureFonts([city, subject, hidden, packsLine, slogan, o.url, 'ӨөҮүҢң'].join(' '));

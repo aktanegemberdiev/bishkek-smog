@@ -26,6 +26,7 @@ export function buildShareText(lang: Lang, stats: ShareStats, opts: { withUrl: b
   const stat = fmt(t.share.text, {
     persona: t.persona[stats.persona],
     preset: t.sim.presets[stats.persona][stats.preset].label,
+    period: t.sim.presets[stats.persona][stats.preset].period,
     packs: formatInt(stats.packs, lang),
     packWord: plural(lang, stats.packs, t.units.pack),
   });

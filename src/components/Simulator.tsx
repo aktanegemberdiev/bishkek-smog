@@ -115,6 +115,7 @@ export function Simulator({ sim, onPersona, onPreset }: Props) {
           <p className="tnum border-t border-white/[0.08] pt-6 text-[17px] font-semibold leading-snug text-snow [text-wrap:balance]">
             {tidy(
               fmt(t.sim.closing, {
+                period: copy.period,
                 packs: formatInt(packs, lang),
                 packWord: plural(lang, packs, t.units.pack),
               }),

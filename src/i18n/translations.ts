@@ -75,11 +75,12 @@ const ru = {
     lungs: 'Легкие',
     blood: 'Кровь и сердце',
     years: 'Со временем',
-    closing: 'По скрытой нагрузке на организм это как ~{packs} {packWord} сигарет — даже если вы никогда не курили.',
+    closing: 'По скрытой нагрузке на организм это как ~{packs} {packWord} сигарет {period} — даже если вы никогда не курили.',
     presets: {
       child: [
         {
           label: 'Малыш (1–5)',
+          period: 'за 1 зиму',
           blame: [
             'Кашель на 2–3 недели — «слабый иммунитет»',
             'Постоянные сопли и красные глаза — «садик, подхватил»',
@@ -91,6 +92,7 @@ const ru = {
         },
         {
           label: 'Школьник',
+          period: 'за 8 зим',
           blame: [
             'Затяжной кашель после простуды — «слабый иммунитет»',
             'Вялость и головная боль к вечеру — «много уроков»',
@@ -102,6 +104,7 @@ const ru = {
         },
         {
           label: 'Подросток',
+          period: 'за 13 зим',
           blame: [
             'Усталость и туман в голове — «подростковая лень»',
             'Одышка при беге — «не в форме»',
@@ -115,6 +118,7 @@ const ru = {
       adult: [
         {
           label: '1–2 зимы',
+          period: 'за 1–2 зимы',
           blame: [
             'Першение и сухой кашель — «просто простыл»',
             'Тяжелая голова к вечеру — «много работы»',
@@ -126,6 +130,7 @@ const ru = {
         },
         {
           label: '3–5 зим',
+          period: 'за 3–5 зим',
           blame: [
             'Утренний туман в голове — «не выспался»',
             'Разбитость после сна — «стресс на работе»',
@@ -137,6 +142,7 @@ const ru = {
         },
         {
           label: 'Всю жизнь здесь',
+          period: 'за 10 зим',
           blame: [
             'Одышка на лестнице — «возраст и вес»',
             'Постоянная усталость — «такая жизнь»',
@@ -150,6 +156,7 @@ const ru = {
       senior: [
         {
           label: 'Почти дома',
+          period: 'за 1 зиму',
           blame: [
             'Вечерние скачки давления — «погода»',
             'Звон в ушах — «возраст»',
@@ -161,6 +168,7 @@ const ru = {
         },
         {
           label: 'Гуляют каждый день',
+          period: 'за 1 зиму',
           blame: [
             'Одышка на прогулке — «возраст»',
             'Головокружение и слабость к вечеру — «устали»',
@@ -172,6 +180,7 @@ const ru = {
         },
         {
           label: 'Давление / сердце',
+          period: 'за 1 зиму',
           blame: [
             'Вечерние скачки давления — «погода»',
             'Звон в ушах и тяжесть в груди — «возраст»',
@@ -195,7 +204,7 @@ const ru = {
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
     fbToast: 'Текст скопирован — вставьте его в пост Facebook',
-    text: '{persona} · {preset}: по скрытой нагрузке зимний смог Бишкека — как ~{packs} {packWord} сигарет, без единой выкуренной.',
+    text: '{persona} · {preset}: по скрытой нагрузке зимний смог Бишкека — как ~{packs} {packWord} сигарет {period}, без единой выкуренной.',
     slogan: 'Мы привыкли к смогу. Наш организм — нет.',
   },
   story: {
@@ -213,7 +222,7 @@ const ru = {
       adult: 'Туман в голове по утрам — это не усталость.',
       senior: 'Давление скачет не из-за погоды.',
     },
-    packs: 'Скрытая нагрузка — как ~{packs} {packWord} сигарет',
+    packs: 'Скрытая нагрузка — как ~{packs} {packWord} сигарет {period}',
   },
   traps: {
     title: '3 ловушки Бишкека',
@@ -268,9 +277,9 @@ const ru = {
     methodTitle: 'Как мы это считаем?',
     methodItems: [
       'Правило Berkeley Earth: 22 мкг/м³ PM2.5 в течение 24 часов ≈ 1 выкуренная сигарета. Цифра «сигарет в день» вверху страницы = PM2.5 ÷ 22.',
-      'Отопительный сезон в Бишкеке — около 120 дней в году. Для многолетней суммы берем не пиковые, а средние сезонные 115 мкг/м³, чтобы не завышать каждый день до уровня пика.',
-      'Каждая ситуация в симуляторе — ориентировочное число зим и коэффициент дозы: ребенок ×1,35 (дышит чаще и ближе к земле); взрослый ×1,1 (в дороге и на улице); родители 60+: почти дома ×0,75, ежедневные прогулки ×1,1, давление и сердце ×1,25 (более уязвимы).',
-      'Пачка = 20 сигарет, итог округляется до 5 пачек.',
+      'Отопительный сезон в Бишкеке — около 120 дней в году. Для сезонной суммы берем не пиковые, а средние наружные ~200 мкг/м³ (≈ 9 сигарет в день, ≈ 1 090 сигарет, или ≈ 55 пачек за одну зиму), чтобы не завышать каждый день до уровня пика.',
+      'Каждая ситуация в симуляторе — число зим плюс коэффициент дозы, и период всегда указан рядом с числом. Ребенок: малыш ×1,3, школьник ×1,2, подросток ×1,15 (больше воздуха на килограмм веса и ближе к земле); малыш — за 1 зиму, школьник и подросток — накопленно за 8 и 13 зим. Взрослый ×1: за 1–2 зимы (считаем 1,5), 3–5 зим (считаем 4) и 10 зим. Родители 60+ — за 1 зиму: дома воздух примерно в 0,6 раза чище уличного (×0,6), ежедневные прогулки ×0,8, давление и сердце ×0,9 (0,6 × 1,5 за повышенный сердечно-сосудистый риск). Числа за разные периоды сравнивать напрямую нельзя.',
+      'Пачка = 20 сигарет, итог округляется до 5 пачек. Эквивалент сигарет — оценка риска, а не измерение вашей дозы.',
       'Индикатор «сигарет в день» вверху страницы — не онлайн-данные и не прямая трансляция сторонних сервисов. Это типичный зимний суточный ход PM2.5 в Бишкеке по ориентировочным диапазонам городских станций мониторинга (IQAir, Кыргызгидромет), по бишкекскому времени: 07:00–11:00 ≈ 200, 11:00–17:00 ≈ 115, 17:00–02:00 ≈ 285, 02:00–07:00 ≈ 210 мкг/м³. Реальный воздух в конкретный день может быть чище или грязнее.',
     ],
     disclaimerTitle: 'Важно',
@@ -341,11 +350,12 @@ const ky: Dict = {
     lungs: 'Өпкө',
     blood: 'Кан жана жүрөк',
     years: 'Убакыт өткөн сайын',
-    closing: 'Организмдеги жашыруун жүк боюнча бул ~{packs} {packWord} тамекиге барабар — эч качан тамеки чекпесең да.',
+    closing: 'Организмдеги жашыруун жүк боюнча бул {period} ~{packs} {packWord} тамекиге барабар — эч качан тамеки чекпесең да.',
     presets: {
       child: [
         {
           label: 'Бөбөк (1–5)',
+          period: '1 кышта',
           blame: [
             '2–3 жумага созулган жөтөл — «иммунитети начар»',
             'Тынымсыз тумоо жана кызарган көз — «бакчадан жуктуруп алды»',
@@ -357,6 +367,7 @@ const ky: Dict = {
         },
         {
           label: 'Окуучу',
+          period: '8 кышта',
           blame: [
             'Тумоодон кийинки узакка созулган жөтөл — «иммунитети начар»',
             'Кечке карай алсыздык жана баш оору — «сабак көп»',
@@ -368,6 +379,7 @@ const ky: Dict = {
         },
         {
           label: 'Өспүрүм',
+          period: '13 кышта',
           blame: [
             'Чарчоо жана баштагы түман — «өспүрүмдүн жалкоолугу»',
             'Чуркаганда дем кысылуу — «формада эмес»',
@@ -381,6 +393,7 @@ const ky: Dict = {
       adult: [
         {
           label: '1–2 кыш',
+          period: '1–2 кышта',
           blame: [
             'Тамактын кычышуусу жана кургак жөтөл — «жөн эле суук тийди»',
             'Кечке карай оор баш — «иш көп»',
@@ -392,6 +405,7 @@ const ky: Dict = {
         },
         {
           label: '3–5 кыш',
+          period: '3–5 кышта',
           blame: [
             'Эртең менен баштагы түман — «уктап жетпедим»',
             'Уйкудан кийин алсыздык — «жумуштагы стресс»',
@@ -403,6 +417,7 @@ const ky: Dict = {
         },
         {
           label: 'Өмүр бою ушул жерде',
+          period: '10 кышта',
           blame: [
             'Тепкичте дем кысылуу — «жашым жана салмагым»',
             'Тынымсыз чарчоо — «ушундай жашоо»',
@@ -416,6 +431,7 @@ const ky: Dict = {
       senior: [
         {
           label: 'Дээрлик үйдө',
+          period: '1 кышта',
           blame: [
             'Кечки кан басымдын секириши — «аба ырайы»',
             'Кулактагы чуулдоо — «жаш»',
@@ -427,6 +443,7 @@ const ky: Dict = {
         },
         {
           label: 'Күн сайын сейилдейт',
+          period: '1 кышта',
           blame: [
             'Сейилдегенде дем кысылуу — «жаш»',
             'Кечке карай баш айлануу жана алсыздык — «чарчадык»',
@@ -438,6 +455,7 @@ const ky: Dict = {
         },
         {
           label: 'Кан басым / жүрөк',
+          period: '1 кышта',
           blame: [
             'Кечки кан басымдын секириши — «аба ырайы»',
             'Кулактагы чуулдоо жана көкүрөктөгү оордук — «жаш»',
@@ -461,7 +479,7 @@ const ky: Dict = {
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
     fbToast: 'Текст көчүрүлдү — Facebook постуна чаптаңыз',
-    text: '{persona} · {preset}: жашыруун жүк боюнча Бишкектин кышкы түтүнү — ~{packs} {packWord} тамекиге барабар, бир да тамеки чекпей туруп.',
+    text: '{persona} · {preset}: жашыруун жүк боюнча Бишкектин кышкы түтүнү — {period} ~{packs} {packWord} тамекиге барабар, бир да тамеки чекпей туруп.',
     slogan: 'Биз түтүнгө көнүп калдык. Организмибиз — жок.',
   },
   story: {
@@ -479,7 +497,7 @@ const ky: Dict = {
       adult: 'Эртең мененки баштагы түман — чарчоо эмес.',
       senior: 'Кан басымдын секириши — аба ырайынан эмес.',
     },
-    packs: 'Жашыруун жүк — ~{packs} {packWord} тамекиге барабар',
+    packs: 'Жашыруун жүк — {period} ~{packs} {packWord} тамекиге барабар',
   },
   traps: {
     title: 'Бишкектин 3 капканы',
@@ -534,9 +552,9 @@ const ky: Dict = {
     methodTitle: 'Муну кантип эсептейбиз?',
     methodItems: [
       'Berkeley Earth эрежеси: 24 саат бою 22 мкг/м³ PM2.5 ≈ 1 чегилген тамеки. Беттин жогорку жагындагы «күнүнө тамеки» саны = PM2.5 ÷ 22.',
-      'Бишкекте жылытуу сезону жылына болжол менен 120 күн. Көп жылдык сумма үчүн чоку маанилерди эмес, орточо сезондук 115 мкг/м³ алабыз, ар бир күндү чокунун деңгээлине чейин көтөрбөш үчүн.',
-      'Симулятордогу ар бир кырдаал — болжолдуу кыштардын саны жана доза коэффициенти: бала ×1,35 (тез дем алат жана жерге жакын); чоң киши ×1,1 (жолдо жана сыртта); ата-эне 60+: дээрлик үйдө ×0,75, күн сайын сейилдөө ×1,1, кан басым жана жүрөк ×1,25 (аялуураак).',
-      'Пачка = 20 тамеки, жыйынтык 5 пачкага чейин тегеректелет.',
+      'Бишкекте жылытуу сезону жылына болжол менен 120 күн. Сезондук сумма үчүн чоку маанилерди эмес, орточо сырткы ~200 мкг/м³ алабыз (күнүнө ≈ 9 тамеки, бир кышта ≈ 1 090 тамеки же ≈ 55 пачка), ар бир күндү чокунун деңгээлине чейин көтөрбөш үчүн.',
+      'Симулятордогу ар бир кырдаал — кыштардын саны жана доза коэффициенти, ал эми мөөнөт ар дайым санга жанаша көрсөтүлөт. Бала: бөбөк ×1,3, окуучу ×1,2, өспүрүм ×1,15 (дене салмагына карата көбүрөөк аба жутат жана жерге жакын); бөбөк — 1 кышта, окуучу жана өспүрүм — 8 жана 13 кышта чогулган. Чоң киши ×1: 1–2 кышта (1,5 деп эсептейбиз), 3–5 кышта (4 деп эсептейбиз) жана 10 кышта. Ата-эне 60+ — 1 кышта: үйдөгү аба көчөдөгүдөн болжол менен 0,6 эсе (×0,6), күн сайын сейилдөө ×0,8, кан басым жана жүрөк ×0,9 (0,6 × 1,5 жүрөк-кан тамыр тобокелдиги жогору болгондуктан). Ар башка мөөнөттөгү сандарды түздөн-түз салыштырууга болбойт.',
+      'Пачка = 20 тамеки, жыйынтык 5 пачкага чейин тегеректелет. Тамеки эквиваленти — тобокелдикти баалоо, сиздин дозаңызды өлчөө эмес.',
       'Беттин жогору жагындагы «күнүнө тамеки» көрсөткүчү — түз маалымат эмес жана үчүнчү тараптын кызматынан түз алынган эмес. Бул шаардык мониторинг станцияларынын болжолдуу диапазондору боюнча (IQAir, Кыргызгидромет) Бишкектин кышкы PM2.5 типтүү суткалык өзгөрүшү, Бишкек убактысы менен: 07:00–11:00 ≈ 200, 11:00–17:00 ≈ 115, 17:00–02:00 ≈ 285, 02:00–07:00 ≈ 210 мкг/м³. Белгилүү бир күндөгү чыныгы аба тазараак же булганыч болушу мүмкүн.',
     ],
     disclaimerTitle: 'Маанилүү',
@@ -605,11 +623,12 @@ const en: Dict = {
     lungs: 'Lungs',
     blood: 'Blood and heart',
     years: 'Over the years',
-    closing: 'In hidden load on the body, this is like ~{packs} {packWord} of cigarettes — even if you have never smoked.',
+    closing: 'In hidden load on the body, this is like ~{packs} {packWord} of cigarettes {period} — even if you have never smoked.',
     presets: {
       child: [
         {
           label: 'Toddler (1–5)',
+          period: 'over 1 winter',
           blame: [
             'A cough that lingers 2–3 weeks — "weak immunity"',
             'Constant runny nose and red eyes — "caught it at daycare"',
@@ -621,6 +640,7 @@ const en: Dict = {
         },
         {
           label: 'Schoolkid',
+          period: 'over 8 winters',
           blame: [
             'A cough that drags on after every cold — "weak immunity"',
             'Sluggishness and headaches by evening — "too much homework"',
@@ -632,6 +652,7 @@ const en: Dict = {
         },
         {
           label: 'Teenager',
+          period: 'over 13 winters',
           blame: [
             'Tiredness and brain fog — "teenage laziness"',
             'Short of breath when running — "out of shape"',
@@ -645,6 +666,7 @@ const en: Dict = {
       adult: [
         {
           label: '1–2 winters',
+          period: 'over 1–2 winters',
           blame: [
             'Scratchy throat and dry cough — "just a cold"',
             'A heavy head by evening — "a lot of work"',
@@ -656,6 +678,7 @@ const en: Dict = {
         },
         {
           label: '3–5 winters',
+          period: 'over 3–5 winters',
           blame: [
             'Morning brain fog — "didn\'t sleep enough"',
             'Feeling exhausted after sleep — "work stress"',
@@ -667,6 +690,7 @@ const en: Dict = {
         },
         {
           label: 'Lifelong here',
+          period: 'over 10 winters',
           blame: [
             'Out of breath on the stairs — "age and weight"',
             'Constant tiredness — "that\'s just life"',
@@ -680,6 +704,7 @@ const en: Dict = {
       senior: [
         {
           label: 'Mostly home',
+          period: 'over 1 winter',
           blame: [
             'Evening blood pressure spikes — "the weather"',
             'Ringing in the ears — "age"',
@@ -691,6 +716,7 @@ const en: Dict = {
         },
         {
           label: 'Walk every day',
+          period: 'over 1 winter',
           blame: [
             'Short of breath on a walk — "age"',
             'Dizziness and weakness by evening — "just tired"',
@@ -702,6 +728,7 @@ const en: Dict = {
         },
         {
           label: 'Blood pressure / heart',
+          period: 'over 1 winter',
           blame: [
             'Evening blood pressure spikes — "the weather"',
             'Ringing in the ears and chest heaviness — "age"',
@@ -725,7 +752,7 @@ const en: Dict = {
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
     fbToast: 'Text copied — paste it into your Facebook post',
-    text: '{persona} · {preset}: in hidden load, Bishkek winter smog equals ~{packs} {packWord} of cigarettes — without smoking a single one.',
+    text: '{persona} · {preset}: in hidden load, Bishkek winter smog equals ~{packs} {packWord} of cigarettes {period} — without smoking a single one.',
     slogan: "We got used to the smog. Our bodies didn't.",
   },
   story: {
@@ -743,7 +770,7 @@ const en: Dict = {
       adult: "Morning brain fog isn't just tiredness.",
       senior: "Blood pressure spikes aren't just the weather.",
     },
-    packs: 'Hidden load — like ~{packs} {packWord} of cigarettes',
+    packs: 'Hidden load — like ~{packs} {packWord} of cigarettes {period}',
   },
   traps: {
     title: '3 traps of Bishkek',
@@ -798,9 +825,9 @@ const en: Dict = {
     methodTitle: 'Methodology',
     methodItems: [
       'Berkeley Earth rule: 22 µg/m³ of PM2.5 over 24 hours ≈ 1 cigarette smoked. The "cigarettes a day" figure at the top of the page = PM2.5 ÷ 22.',
-      "Bishkek's heating season lasts about 120 days a year. For multi-year totals we use the seasonal average of 115 µg/m³, not peak values, so every day is not inflated to peak level.",
-      'Each simulator situation is an approximate number of winters plus a dose multiplier: child ×1.35 (faster breathing, closer to the ground); adult ×1.1 (commuting and outdoors); parents 60+: mostly home ×0.75, daily walks ×1.1, blood pressure / heart ×1.25 (more vulnerable).',
-      'A pack = 20 cigarettes, and the total is rounded to the nearest 5 packs.',
+      "Bishkek's heating season lasts about 120 days a year. For the seasonal total we use the average outdoor level of ~200 µg/m³ (≈ 9 cigarettes a day, ≈ 1,090 cigarettes or ≈ 55 packs per winter), not peak values, so every day is not inflated to peak level.",
+      'Each simulator situation is a number of winters plus a dose multiplier, and the period is always shown next to the number. Child: toddler ×1.3, schoolkid ×1.2, teenager ×1.15 (more air per kilogram of body weight, closer to the ground); toddler is over 1 winter, schoolkid and teenager are accumulated over 8 and 13 winters. Adult ×1: over 1–2 winters (we use 1.5), 3–5 winters (we use 4) and 10 winters. Parents 60+ are over 1 winter: indoor air is about 0.6 of outdoor (×0.6), daily walks ×0.8, blood pressure / heart ×0.9 (0.6 × 1.5 for higher cardiovascular risk). Numbers over different periods cannot be compared directly.',
+      'A pack = 20 cigarettes, and the total is rounded to the nearest 5 packs. The cigarette equivalent is a risk estimate, not a measurement of your own dose.',
       'The "cigarettes a day" indicator at the top of the page is not live data and not a feed from any third-party service. It is the typical winter daily cycle of PM2.5 in Bishkek, based on approximate ranges from city monitoring stations (IQAir, Kyrgyzhydromet), in Bishkek time: 07:00–11:00 ≈ 200, 11:00–17:00 ≈ 115, 17:00–02:00 ≈ 285, 02:00–07:00 ≈ 210 µg/m³. Real air on a given day can be cleaner or dirtier.',
     ],
     disclaimerTitle: 'Important',
