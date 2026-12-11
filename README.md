@@ -10,8 +10,8 @@ calm, science-grounded picture of the silent damage winter smog does to people i
 
 ## What it does
 
-1. **Hero** — one calm headline («Бишкекский смог не болит. Он разрушает легкие молча.»), a single live status line
-   from Open-Meteo (`Бишкек сегодня • Воздух опасен (~X сигарет в день)`) and **interactive breathing lungs** with four
+1. **Hero** — one calm headline («Бишкекский смог не болит. Он разрушает легкие молча.»), a single calm status line
+   (`Бишкек, зима • Типичный уровень сейчас: ~X сигарет в день`) and **interactive breathing lungs** with four
    taps — Clean · 1 winter · 3 winters · 5+ winters — that grey, redden and breathe harder, with a two-sentence caption each.
 2. **2-tap health simulator** — pick *Child / Adult / Parents 60+*, then one of three presets. The silhouette's brain,
    lungs and heart glow cyan → amber → crimson. The result leads with *what you blame on something else*, then
@@ -44,10 +44,18 @@ in-app disclaimer. Counted nouns go through `pluralizeRu` (1 сигарета / 
 
 ## Data
 
-[Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (free, no key):
-`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=42.8746&longitude=74.5698&current=pm2_5,pm10,us_aqi`
-— 6-second timeout, refreshed every 10 minutes, falls back to **240 µg/m³** if the request fails (the dot in the status
-line turns amber).
+There is **no live air-quality feed**. The status line is a deterministic simulation of a typical Bishkek winter day,
+calibrated to seasonal ranges at urban monitoring stations (IQAir, Kyrgyzhydromet) and keyed to Bishkek local time
+(`Asia/Bishkek`, fixed UTC+6). It is labelled as "typical level at this hour" and never as live data.
+
+| Local time | PM2.5 (µg/m³) |
+| --- | --- |
+| 07:00–10:59 morning rush & heating | ~200 |
+| 11:00–16:59 midday thermal lift | ~115 |
+| 17:00–01:59 evening inversion & stove peak | ~285 |
+| 02:00–06:59 late-night settling | ~210 |
+
+The curve lives in `typicalPm25()` in `src/utils/smogMath.ts`; the in-app Methodology accordion explains the same.
 
 ## Tech
 
@@ -64,7 +72,6 @@ src/
   utils/lungsShape.ts       lung geometry shared by the Hero SVG and the Story canvas
   utils/storyCanvas.ts      1080×1920 Instagram Stories PNG
   utils/share.ts            share text builders + Threads / WhatsApp / Facebook URLs + clipboard
-  services/airQualityApi.ts Open-Meteo client with timeout + fallback
   components/               Hero, Simulator, ShareBlock, StoryModal, TrapsCarousel, SurvivalGuide, Footer, …
   components/LungsIllustration.tsx  the breathing Hero lungs
   components/characters/    Child / Adult / Senior SVG figures + shared Organs layer
