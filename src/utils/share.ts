@@ -3,8 +3,8 @@ import type { PersonaId } from './smogMath';
 
 export interface ShareStats {
   persona: PersonaId;
-  winters: number;
-  cigarettes: number;
+  /** Index (0–2) of the selected preset inside the persona. */
+  preset: number;
   packs: number;
 }
 
@@ -15,19 +15,21 @@ export function siteUrl(): string {
   return window.location.origin + window.location.pathname;
 }
 
+/** Bare domain (plus path, if any) for the Story card: no scheme, no trailing slash. */
+export function siteLabel(): string {
+  return siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
 /** Personalised share text in an arbitrary language (independent of the UI language). */
 export function buildShareText(lang: Lang, stats: ShareStats, opts: { withUrl: boolean } = { withUrl: true }): string {
   const t = translations[lang];
   const stat = fmt(t.share.text, {
     persona: t.persona[stats.persona],
-    n: stats.winters,
-    winterWord: plural(lang, stats.winters, t.units.winter),
-    cigs: formatInt(stats.cigarettes, lang),
-    cigWord: plural(lang, stats.cigarettes, t.units.cig),
+    preset: t.sim.presets[stats.persona][stats.preset].label,
     packs: formatInt(stats.packs, lang),
     packWord: plural(lang, stats.packs, t.units.pack),
   });
-  const parts = [stat, quote(lang, t.share.slogan)];
+  const parts = [`${t.hero.headline1} ${t.hero.headline2}`, stat, quote(lang, t.share.slogan)];
   if (opts.withUrl) parts.push(siteUrl());
   return parts.join('\n\n');
 }

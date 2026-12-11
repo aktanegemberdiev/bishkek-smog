@@ -2,6 +2,7 @@ import { Download, Loader2, Share2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { Lang } from '../i18n/translations';
+import { siteLabel } from '../utils/share';
 import { renderStoryBlob, storyFileName, type StoryOptions } from '../utils/storyCanvas';
 import { LangPills } from './LangPills';
 import { useToast } from './Toast';
@@ -10,7 +11,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   initialLang: Lang;
-  stats: Omit<StoryOptions, 'lang'>;
+  stats: Omit<StoryOptions, 'lang' | 'url'>;
 }
 
 /** Preview of the 1080×1920 Stories PNG with its own language toggle. */
@@ -29,14 +30,14 @@ export function StoryModal({ open, onClose, initialLang, stats }: Props) {
   }, [open, initialLang]);
 
   // (Re)generate the card whenever language or stats change while open.
-  const { persona, winters, cigarettes, packs, severity } = stats;
+  const { persona, preset, packs, severity } = stats;
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     let objectUrl: string | null = null;
     setBlob(null);
     setFailed(false);
-    renderStoryBlob({ lang, persona, winters, cigarettes, packs, severity })
+    renderStoryBlob({ lang, persona, preset, packs, severity, url: siteLabel() })
       .then((b) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(b);
@@ -48,7 +49,7 @@ export function StoryModal({ open, onClose, initialLang, stats }: Props) {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [open, lang, persona, winters, cigarettes, packs, severity]);
+  }, [open, lang, persona, preset, packs, severity]);
 
   // Escape to close + body scroll lock + initial focus.
   useEffect(() => {
@@ -91,7 +92,7 @@ export function StoryModal({ open, onClose, initialLang, stats }: Props) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t.story.title} className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center">
-      <div className="flex max-h-[100dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl border border-white/[0.08] bg-canvas p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
+      <div className="flex max-h-[100dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-canvas p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[17px] font-bold leading-snug text-snow">{t.story.title}</h2>
           <button
@@ -99,7 +100,7 @@ export function StoryModal({ open, onClose, initialLang, stats }: Props) {
             type="button"
             onClick={onClose}
             aria-label={t.story.close}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/[0.08] bg-surface text-snow"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-surface text-snow"
           >
             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </button>
@@ -109,7 +110,7 @@ export function StoryModal({ open, onClose, initialLang, stats }: Props) {
           <LangPills value={lang} onChange={setLang} label={t.share.langLabel} />
         </div>
 
-        <div className="mx-auto aspect-[9/16] w-full max-w-[220px] overflow-hidden rounded-2xl border border-white/[0.08] bg-surface">
+        <div className="mx-auto aspect-[9/16] w-full max-w-[220px] overflow-hidden rounded-2xl bg-surface">
           {blob && url && !failed ? (
             <img src={url} alt={t.story.previewAlt} width={1080} height={1920} className="h-full w-full object-contain" />
           ) : (

@@ -1,7 +1,7 @@
 # Bishkek Breathes · Бишкек Дышит · Бишкек Дем Алат
 
-A mobile-first, trilingual (Russian · Kyrgyz · English) web app that replaces meaningless AQI numbers with a
-visceral, science-grounded picture of what winter smog does to people in Bishkek, Kyrgyzstan.
+A responsive (phone → desktop), trilingual (Russian · Kyrgyz · English) web app that replaces dry AQI numbers with a
+calm, science-grounded picture of the silent damage winter smog does to people in Bishkek, Kyrgyzstan.
 
 > **Project Author:** Aktan Egemberdiev Kubatovich
 > (RU: «Автор проекта:» · KG: «Долбоордун автору:»)
@@ -10,17 +10,21 @@ visceral, science-grounded picture of what winter smog does to people in Bishkek
 
 ## What it does
 
-1. **Hero** — live PM2.5 for Bishkek converted into *cigarettes passively smoked today*, three district pills
-   (Center ×1.0, South ×0.85, Outskirts ×1.3), three scenarios (Live · Winter Eve 260 µg/m³ · Smog Peak 420 µg/m³)
-   and an interactive **white HEPA filter** that darkens from 1 day → 1 month → 1 winter.
-2. **3-persona health simulator** — Child / Adult / Senior, each with a flat-editorial SVG character whose brain,
-   lungs and heart/vessels glow cyan → amber → crimson. Lungs breathe and the heart beats faster/shallower as severity rises.
+1. **Hero** — one calm headline («Бишкекский смог не болит. Он разрушает легкие молча.»), a single live status line
+   from Open-Meteo (`Бишкек сегодня • Воздух опасен (~X сигарет в день)`) and **interactive breathing lungs** with four
+   taps — Clean · 1 winter · 3 winters · 5+ winters — that grey, redden and breathe harder, with a two-sentence caption each.
+2. **2-tap health simulator** — pick *Child / Adult / Parents 60+*, then one of three presets. The silhouette's brain,
+   lungs and heart glow cyan → amber → crimson. The result leads with *what you blame on something else*, then
+   *what happens silently inside*, and closes with one line translating the hidden load into packs of cigarettes.
 3. **Viral share block** — an *independent* share-language selector (RU | KG | EN), a live text preview, and four actions:
-   Instagram Stories (1080×1920 PNG rendered on Canvas, with native `navigator.share({ files })` + download fallback),
-   Threads, WhatsApp, Facebook (opens the sharer **and** copies the text to the clipboard with a localized toast).
-4. **3 Traps of Bishkek** — swipeable cards with custom 56×56 duotone SVG icons.
-5. **Survival guide** — checklist that can be sent to family via WhatsApp / Facebook / Copy in any of the three languages.
+   Instagram Stories (minimal 1080×1920 PNG rendered on Canvas — no author name, just city, lungs, one takeaway, the slogan
+   and the site domain; native `navigator.share({ files })` + download fallback), Threads, WhatsApp, Facebook (opens the
+   sharer **and** copies the text to the clipboard with a localized toast).
+4. **3 Traps of Bishkek** — snap-swipe cards on phones, a 3-column grid from tablet up.
+5. **Survival guide** — 2×2 checklist that can be sent to family via WhatsApp / Facebook / Copy in any of the three languages.
 6. **Methodology, disclaimer and author credit** in the footer.
+
+Layout: one `max-w-5xl` container; single column on phones, 2-column Hero and simulator from 768 px.
 
 ## The math (`src/utils/smogMath.ts`)
 
@@ -28,27 +32,27 @@ visceral, science-grounded picture of what winter smog does to people in Bishkek
 | --- | --- |
 | Berkeley Earth equivalence | `dailyCigarettes = PM2.5 / 22` (22 µg/m³ over 24 h ≈ 1 cigarette) |
 | Heating season | 120 days per winter |
-| Seasonal baseline (multi-year totals) | 115 µg/m³ average, × district multiplier — *not* the peak |
-| Child (age 1–14, 1–10 winters) | ×1.35; winters can't exceed age |
-| Adult (1–10 winters) | Indoors ×0.75 · Walking ×1.1 · Outdoor sports ×2.2 |
-| Senior (age 60–85, 1–10 winters) | ×1.0 + acute cardiovascular risk (Low / Elevated / High / Critical) from today's PM2.5 × an age-vulnerability factor (×1.0 at 60 → ×1.5 at 85) |
-| Packs | `cigarettes / 20` |
+| Seasonal baseline (multi-year totals) | 115 µg/m³ average — *not* the peak |
+| Child presets | ×1.35 · toddler 3 winters, schoolkid 8, teenager 13 |
+| Adult presets | ×1.1 · 2, 4 and 20 winters |
+| Parents 60+ presets | 30 winters · mostly home ×0.75, daily walks ×1.1, blood pressure / heart ×1.25 |
+| Packs | `cigarettes / 20`, rounded to the nearest 5 and shown as "~N" |
 
-The headline number uses *today's* concentration; the cumulative stat uses the seasonal baseline, so multi-year totals
-reflect winter averages rather than treating every day as a peak. Everything is approximate and educational, see the
-in-app disclaimer.
+The status line uses *today's* concentration; the simulator's closing line uses the seasonal baseline, so multi-year
+totals reflect winter averages rather than treating every day as a peak. Everything is approximate and educational, see the
+in-app disclaimer. Counted nouns go through `pluralizeRu` (1 сигарета / 2–4 сигареты / 5+ сигарет).
 
 ## Data
 
 [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (free, no key):
 `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=42.8746&longitude=74.5698&current=pm2_5,pm10,us_aqi`
-— 6-second timeout, refreshed every 10 minutes, falls back to **260 µg/m³** if the request fails (the header dot turns
-amber and the hero says so).
+— 6-second timeout, refreshed every 10 minutes, falls back to **240 µg/m³** if the request fails (the dot in the status
+line turns amber).
 
 ## Tech
 
 Vite · React 18 · TypeScript (strict) · Tailwind CSS 3 · `lucide-react`. No 3D libraries, no video, no runtime
-dependencies besides React and icons — about 77 kB of JS gzipped. Inter is loaded from Google Fonts with its Cyrillic
+dependencies besides React and icons — about 76 kB of JS gzipped. Inter is loaded from Google Fonts with its Cyrillic
 and Cyrillic-Extended subsets, so `Ө ө`, `Ү ү`, `Ң ң` render in the same face as the rest of the text (including on the
 exported Canvas PNG, which waits for the font before drawing).
 
@@ -56,11 +60,13 @@ exported Canvas PNG, which waits for the font before drawing).
 src/
   i18n/translations.ts      ru (master shape) · ky · en, typed so a missing key is a compile error
   i18n/LanguageContext.tsx  default ru, persisted in localStorage, sets <html lang="ru|ky|en">
-  utils/smogMath.ts         all formulas and colour ramps
+  utils/smogMath.ts         formulas, presets and colour ramps
+  utils/lungsShape.ts       lung geometry shared by the Hero SVG and the Story canvas
   utils/storyCanvas.ts      1080×1920 Instagram Stories PNG
   utils/share.ts            share text builders + Threads / WhatsApp / Facebook URLs + clipboard
   services/airQualityApi.ts Open-Meteo client with timeout + fallback
   components/               Hero, Simulator, ShareBlock, StoryModal, TrapsCarousel, SurvivalGuide, Footer, …
+  components/LungsIllustration.tsx  the breathing Hero lungs
   components/characters/    Child / Adult / Senior SVG figures + shared Organs layer
   components/TrapIcons.tsx  the three 56×56 duotone icons
 scripts/check-i18n.ts       verifies key parity, placeholders, required slogans, Kyrgyz glyphs, zero emoji

@@ -1,7 +1,6 @@
-import { ChevronRight, Quote } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { tidy } from '../i18n/translations';
 import { BasinTrapIcon, MaskTrapIcon, WindowTrapIcon } from './TrapIcons';
 
 const ICONS = [
@@ -10,6 +9,7 @@ const ICONS = [
   { Icon: BasinTrapIcon, accent: '#EF4444' },
 ];
 
+/** Horizontal snap-swipe on phones, a calm 3-column grid from tablet up. */
 export function TrapsCarousel() {
   const { t } = useLanguage();
   const scroller = useRef<HTMLUListElement>(null);
@@ -17,9 +17,8 @@ export function TrapsCarousel() {
 
   const onScroll = useCallback(() => {
     const el = scroller.current;
-    if (!el) return;
-    const first = el.children[0] as HTMLElement | undefined;
-    if (!first) return;
+    const first = el?.children[0] as HTMLElement | undefined;
+    if (!el || !first) return;
     const step = first.offsetWidth + 12;
     setIndex(Math.max(0, Math.min(ICONS.length - 1, Math.round(el.scrollLeft / step))));
   }, []);
@@ -35,49 +34,37 @@ export function TrapsCarousel() {
   };
 
   return (
-    <section aria-labelledby="traps-title" className="space-y-4">
+    <section aria-labelledby="traps-title" className="space-y-6">
       <div className="flex items-end justify-between gap-3">
-        <h2 id="traps-title" className="text-[clamp(1.35rem,5.4vw,1.6rem)] font-extrabold leading-tight tracking-tight text-snow">
+        <h2 id="traps-title" className="text-[clamp(1.6rem,6vw,2.1rem)] font-extrabold leading-tight tracking-tight text-snow">
           {t.traps.title}
         </h2>
-        <p className="flex shrink-0 items-center gap-0.5 pb-1 text-[12px] font-medium leading-snug text-ash">
+        <p className="flex shrink-0 items-center gap-0.5 pb-1 text-[12px] font-medium leading-snug text-ash md:hidden">
           {t.traps.hint}
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         </p>
       </div>
 
-      {/* full-bleed scroller inside the padded column */}
       <ul
         ref={scroller}
         onScroll={onScroll}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
       >
         {t.traps.items.map((item, i) => {
           const { Icon, accent } = ICONS[i];
           return (
-            <li key={item.title} className="w-[84%] shrink-0 snap-start">
-              <article className="flex h-full flex-col rounded-3xl border border-white/[0.08] bg-surface p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <Icon accent={accent} className="shrink-0 text-snow" />
-                  <span className="tnum rounded-full border border-white/[0.08] px-2.5 py-1.5 text-[12px] font-semibold leading-snug" style={{ color: accent }}>
-                    {item.tag}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-[18px] font-bold leading-snug text-snow">{item.title}</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ash">{item.body}</p>
-                {i === 0 && (
-                  <figure className="mt-4 flex gap-2.5 rounded-2xl border border-amber/25 bg-amber/[0.06] p-3.5">
-                    <Quote className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={1.75} aria-hidden />
-                    <blockquote className="text-[14px] font-medium leading-snug text-snow">{tidy(t.traps.windowQuote)}</blockquote>
-                  </figure>
-                )}
+            <li key={item.title} className="w-[84%] shrink-0 snap-start sm:w-[70%] md:w-auto">
+              <article className="flex h-full flex-col rounded-3xl bg-surface p-6 sm:p-8">
+                <Icon accent={accent} className="shrink-0 text-snow" />
+                <h3 className="mt-5 text-[19px] font-bold leading-snug text-snow">{item.title}</h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-ash">{item.body}</p>
               </article>
             </li>
           );
         })}
       </ul>
 
-      <div className="flex justify-center gap-1" role="group" aria-label={t.traps.title}>
+      <div className="flex justify-center gap-1 md:hidden" role="group" aria-label={t.traps.title}>
         {ICONS.map((_, i) => (
           <button
             key={i}

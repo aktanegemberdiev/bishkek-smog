@@ -83,6 +83,33 @@ button {
   }
 }
 
+@keyframes vessel-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-vessel {
+  animation: vessel-pulse 1.8s ease-in-out infinite;
+}
+.animate-fade {
+  animation: fade-in 0.35s ease-out both;
+}
 .animate-breathe {
   animation: breathe var(--breathe-dur, 4s) ease-in-out infinite;
 }
@@ -96,59 +123,14 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .animate-breathe,
   .animate-beat,
+  .animate-vessel,
+  .animate-fade,
   .animate-live-ping {
     animation: none;
   }
   html {
     scroll-behavior: auto;
   }
-}
-
-/* ---------- Range slider ---------- */
-input[type='range'].smog-range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 44px;
-  background: transparent;
-  cursor: pointer;
-  touch-action: pan-y;
-  --p: 0%;
-  --c: #38bdf8;
-}
-input[type='range'].smog-range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--c) var(--p), rgba(255, 255, 255, 0.1) var(--p));
-}
-input[type='range'].smog-range::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-}
-input[type='range'].smog-range::-moz-range-progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--c);
-}
-input[type='range'].smog-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -11px;
-  border-radius: 999px;
-  background: #f9fafb;
-  border: 3px solid #0e1013;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
-}
-input[type='range'].smog-range::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: #f9fafb;
-  border: 3px solid #0e1013;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
 /* ---------- Swipe cards ---------- */
