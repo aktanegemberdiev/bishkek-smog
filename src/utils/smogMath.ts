@@ -11,8 +11,6 @@ export const CIGARETTES_PER_PACK = 20;
 export const WINTER_DAYS = 120;
 /** Realistic seasonal AVERAGE (not peak) PM2.5 for the heating season, µg/m³. */
 export const SEASON_BASELINE_PM25 = 115;
-/** Shown when the live API is unreachable, µg/m³. */
-export const FALLBACK_PM25 = 240;
 
 export type PersonaId = 'child' | 'adult' | 'senior';
 export const PERSONAS: readonly PersonaId[] = ['child', 'adult', 'senior'];
@@ -25,8 +23,28 @@ export const dailyCigarettes = (pm25: number) => pm25 / PM_PER_CIGARETTE;
 
 export const cigarettesToPacks = (cigarettes: number) => cigarettes / CIGARETTES_PER_PACK;
 
-export type AirLevel = 'ok' | 'moderate' | 'danger';
-export const airLevel = (pm25: number): AirLevel => (pm25 < 12 ? 'ok' : pm25 < 35 ? 'moderate' : 'danger');
+/* ---------------- Typical winter day in Bishkek ---------------- */
+
+/** Bishkek is fixed at UTC+6 all year (no daylight saving since 2005), zone Asia/Bishkek. */
+const BISHKEK_UTC_OFFSET_H = 6;
+
+/** Local hour (0–23) in Asia/Bishkek for any instant. Deterministic: no Intl or timezone database needed. */
+export const bishkekHour = (date: Date): number => (date.getUTCHours() + BISHKEK_UTC_OFFSET_H) % 24;
+
+/**
+ * Typical winter PM2.5 (µg/m³) by local hour, calibrated to seasonal ranges seen at Bishkek
+ * urban monitoring stations. This is a deterministic simulation, NOT a live feed.
+ *   07:00–10:59  morning rush & heating      ~200
+ *   11:00–16:59  midday thermal lift         ~115
+ *   17:00–01:59  evening inversion & stoves  ~285
+ *   02:00–06:59  late-night settling         ~210
+ */
+export function typicalPm25(hour: number): number {
+  if (hour >= 7 && hour < 11) return 200;
+  if (hour >= 11 && hour < 17) return 115;
+  if (hour >= 17 || hour < 2) return 285;
+  return 210;
+}
 
 /* ---------------- 2-tap presets ---------------- */
 
