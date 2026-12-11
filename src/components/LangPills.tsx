@@ -11,7 +11,7 @@ interface Props {
 /** Compact segmented RU | KG | EN control (touch targets >= 44px). */
 export function LangPills({ value, onChange, label, className = '' }: Props) {
   return (
-    <div role="group" aria-label={label} className={`inline-flex rounded-full border border-white/[0.08] bg-surface p-0.5 ${className}`}>
+    <div role="group" aria-label={label} className={`inline-flex rounded-full bg-surface p-0.5 ${className}`}>
       {LANGS.map((l) => {
         const active = l === value;
         return (

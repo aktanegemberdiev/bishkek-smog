@@ -1,5 +1,6 @@
-import { STORY_FOOTER, fmt, formatInt, plural, quote, tidy, translations, type Lang } from '../i18n/translations';
-import { SEVERITY_STOPS, clamp01, severityColor, type PersonaId } from './smogMath';
+import { fmt, formatInt, plural, quote, tidy, translations, type Lang } from '../i18n/translations';
+import { LUNGS_H, LUNGS_W, BRONCHI, LUNG_LEFT, LUNG_RIGHT } from './lungsShape';
+import { PRESETS, severityColor, type PersonaId } from './smogMath';
 
 export const STORY_W = 1080;
 export const STORY_H = 1920;
@@ -7,15 +8,17 @@ export const STORY_H = 1920;
 export interface StoryOptions {
   lang: Lang;
   persona: PersonaId;
-  winters: number;
-  cigarettes: number;
+  /** Index (0–2) of the preset inside the persona. */
+  preset: number;
   packs: number;
-  /** 0..1 — position of the marker on the severity bar. */
+  /** 0..1 — tints the lung silhouette and the ambient glow. */
   severity: number;
+  /** Bare site domain shown at the bottom, e.g. "bishkek-smog.example". */
+  url: string;
 }
 
 const FONT = `Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif`;
-const C = { canvas: '#0E1013', surface: '#16191F', ash: '#9CA3AF', snow: '#F9FAFB', amber: '#F59E0B', alpine: '#38BDF8', crimson: '#EF4444' };
+const C = { canvas: '#0E1013', ash: '#9CA3AF', snow: '#F9FAFB', amber: '#F59E0B' };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(' ');
@@ -33,25 +36,38 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
-/** Shrinks a font until `text` fits `maxWidth`. */
-function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, start: number, maxWidth: number): number {
+/** Shrinks the font until the wrapped text fits `maxLines`. Returns the final lines (font left set on ctx). */
+function fitWrap(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  start: number,
+  min: number,
+  maxLines: number,
+  width: number,
+): { lines: string[]; size: number } {
   let size = start;
-  ctx.font = `${weight} ${size}px ${FONT}`;
-  while (ctx.measureText(text).width > maxWidth && size > 40) {
-    size -= 4;
+  for (;;) {
     ctx.font = `${weight} ${size}px ${FONT}`;
+    const lines = wrap(ctx, text, width);
+    if (lines.length <= maxLines || size <= min) return { lines, size };
+    size -= 4;
   }
-  return size;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+/** Draws centred text with extra letter spacing (portable: no ctx.letterSpacing needed). */
+function spacedCentered(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, spacing: number) {
+  const chars = [...text];
+  const widths = chars.map((c) => ctx.measureText(c).width);
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  let x = cx - total / 2;
+  const align = ctx.textAlign;
+  ctx.textAlign = 'left';
+  chars.forEach((c, i) => {
+    ctx.fillText(c, x, y);
+    x += widths[i] + spacing;
+  });
+  ctx.textAlign = align;
 }
 
 async function ensureFonts(sample: string) {
@@ -64,22 +80,28 @@ async function ensureFonts(sample: string) {
   }
 }
 
-/** Renders the 1080×1920 (9:16) Instagram Stories card in the requested language. */
+const hexA = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+
+/**
+ * Renders the 1080×1920 (9:16) Instagram Stories card: lots of dark space,
+ * one lung silhouette, one human takeaway, one slogan, the site domain.
+ * No author name and no methodology text — those live on the website only.
+ */
 export async function renderStoryCanvas(o: StoryOptions): Promise<HTMLCanvasElement> {
   const t = translations[o.lang];
-  const winterWord = plural(o.lang, o.winters, t.units.winter);
-  const cigWord = plural(o.lang, o.cigarettes, t.units.cig);
-  const packWord = plural(o.lang, o.packs, t.units.pack);
+  const copy = t.sim.presets[o.persona][o.preset];
+  const params = PRESETS[o.persona][o.preset];
 
-  const personaLabel = t.persona[o.persona];
-  const pill = `${personaLabel}  ·  ${o.winters} ${winterWord}`;
-  const packsText = formatInt(o.packs, o.lang);
-  const unitText = `${packWord} ${t.units.ofCigs}`;
-  const lead = fmt(t.story.lead, { n: o.winters, winterWord });
-  const cigLine = `≈ ${formatInt(o.cigarettes, o.lang)} ${cigWord}`;
+  const city = t.story.city.toLocaleUpperCase(o.lang === 'ky' ? 'ky' : o.lang);
+  const subject = `${t.persona[o.persona]}  ·  ${copy.label}`;
+  const hidden = tidy(t.story.hidden[o.persona]);
+  const packsLine = tidy(fmt(t.story.packs, { packs: formatInt(o.packs, o.lang), packWord: plural(o.lang, o.packs, t.units.pack) }));
   const slogan = tidy(quote(o.lang, t.share.slogan));
 
-  await ensureFonts([t.app.title, pill, unitText, lead, slogan, t.story.note, STORY_FOOTER, 'ӨөҮүҢң'].join(' '));
+  await ensureFonts([city, subject, hidden, packsLine, slogan, o.url, 'ӨөҮүҢң'].join(' '));
 
   const canvas = document.createElement('canvas');
   canvas.width = STORY_W;
@@ -87,117 +109,106 @@ export async function renderStoryCanvas(o: StoryOptions): Promise<HTMLCanvasElem
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D unavailable');
 
-  const PAD = 96;
+  const PAD = 110;
   const CW = STORY_W - PAD * 2;
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
+  const CX = STORY_W / 2;
+  const tint = severityColor(Math.max(o.severity, params.severity.lungs));
 
-  // Background + hairline frame
+  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.canvas;
   ctx.fillRect(0, 0, STORY_W, STORY_H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.lineWidth = 2;
-  roundRect(ctx, 40, 40, STORY_W - 80, STORY_H - 80, 48);
-  ctx.stroke();
 
-  // Header: live dot + title
-  ctx.fillStyle = C.alpine;
-  ctx.beginPath();
-  ctx.arc(PAD + 12, 318, 12, 0, Math.PI * 2);
-  ctx.fill();
+  // Location label
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.ash;
+  ctx.font = `600 34px ${FONT}`;
+  spacedCentered(ctx, city, CX, 188, 12);
+
+  // Ambient glow + lung silhouette
+  const SCALE = 2.1;
+  const lw = LUNGS_W * SCALE;
+  const lh = LUNGS_H * SCALE;
+  const lx = CX - lw / 2;
+  const ly = 290;
+  const glow = ctx.createRadialGradient(CX, ly + lh * 0.55, 20, CX, ly + lh * 0.55, 470);
+  glow.addColorStop(0, hexA(tint, 0.3));
+  glow.addColorStop(1, hexA(tint, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, STORY_W, STORY_H);
+
+  ctx.save();
+  ctx.translate(lx, ly);
+  ctx.scale(SCALE, SCALE);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const d of [LUNG_RIGHT, LUNG_LEFT]) {
+    const p = new Path2D(d);
+    ctx.fillStyle = hexA(tint, 0.2);
+    ctx.fill(p);
+    ctx.strokeStyle = hexA(tint, 0.95);
+    ctx.lineWidth = 2.4;
+    ctx.stroke(p);
+  }
+  ctx.strokeStyle = hexA(tint, 0.95);
+  ctx.lineWidth = 3.4;
+  ctx.stroke(new Path2D(BRONCHI));
+  ctx.restore();
+
+  // Persona + preset
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.ash;
+  const subjFit = fitWrap(ctx, subject, 600, 38, 28, 1, CW);
+  ctx.font = `600 ${subjFit.size}px ${FONT}`;
+  ctx.fillText(subjFit.lines[0], CX, 1060, CW);
+
+  // Human takeaway
   ctx.fillStyle = C.snow;
-  ctx.font = `700 46px ${FONT}`;
-  ctx.fillText(t.app.title, PAD + 44, 334);
+  const head = fitWrap(ctx, hidden, 800, 76, 52, 3, CW);
+  const headLH = Math.round(head.size * 1.22);
+  let y = 1170;
+  for (const line of head.lines) {
+    ctx.fillText(line, CX, y);
+    y += headLH;
+  }
 
-  // Persona pill
-  ctx.font = `600 38px ${FONT}`;
-  const pillW = Math.min(CW, ctx.measureText(pill).width + 72);
-  ctx.fillStyle = C.surface;
-  roundRect(ctx, PAD, 400, pillW, 84, 42);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(245,158,11,0.55)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // Packs equivalent
   ctx.fillStyle = C.amber;
-  ctx.fillText(pill, PAD + 36, 456, CW - 72);
-
-  // Hero stat: packs
-  const size = fitFont(ctx, packsText, 800, 360, CW);
-  ctx.fillStyle = C.snow;
-  ctx.fillText(packsText, PAD - 8, 800);
-
-  ctx.fillStyle = C.amber;
-  const unitSize = fitFont(ctx, unitText, 700, 72, CW);
-  ctx.font = `700 ${unitSize}px ${FONT}`;
-  ctx.fillText(unitText, PAD, 800 + Math.max(96, size * 0.08 + 56));
-
-  // Lead + cigarette line
-  let y = 1010;
-  ctx.fillStyle = C.ash;
-  ctx.font = `500 44px ${FONT}`;
-  for (const line of wrap(ctx, lead, CW)) {
-    ctx.fillText(line, PAD, y);
-    y += 60;
-  }
-  ctx.fillStyle = C.snow;
-  ctx.font = `700 52px ${FONT}`;
-  ctx.fillText(cigLine, PAD, y + 14);
-
-  // Severity bar (cyan → amber → crimson) with marker
-  const barY = y + 84;
-  const grad = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
-  for (const [o, c] of SEVERITY_STOPS) grad.addColorStop(o, c);
-  ctx.fillStyle = grad;
-  roundRect(ctx, PAD, barY, CW, 12, 6);
-  ctx.fill();
-  const mx = PAD + CW * clamp01(o.severity);
-  ctx.fillStyle = C.canvas;
-  ctx.beginPath();
-  ctx.arc(mx, barY + 6, 20, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = severityColor(o.severity);
-  ctx.beginPath();
-  ctx.arc(mx, barY + 6, 14, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Slogan
-  let sy = barY + 150;
-  ctx.fillStyle = C.snow;
-  ctx.font = `800 70px ${FONT}`;
-  for (const line of wrap(ctx, slogan, CW)) {
-    ctx.fillText(line, PAD, sy);
-    sy += 90;
+  const pk = fitWrap(ctx, packsLine, 700, 46, 36, 2, CW);
+  const pkLH = Math.round(pk.size * 1.3);
+  y += 28;
+  for (const line of pk.lines) {
+    ctx.fillText(line, CX, y);
+    y += pkLH;
   }
 
-  // Methodology note — anchored to the footer so long KG/RU text can never collide with it
+  // Slogan — one sentence per line so a lone "нет.»" never dangles
   ctx.fillStyle = C.ash;
-  ctx.font = `400 30px ${FONT}`;
-  const noteLines = wrap(ctx, t.story.note, CW);
-  let ny = 1640 - (noteLines.length - 1) * 42;
-  for (const line of noteLines) {
-    ctx.fillText(line, PAD, ny);
-    ny += 42;
+  const sentences = slogan.split(/(?<=\.)\s/);
+  let slSize = 40;
+  let slLines: string[] = [];
+  for (; slSize >= 30; slSize -= 2) {
+    ctx.font = `500 ${slSize}px ${FONT}`;
+    slLines = sentences.flatMap((x) => wrap(ctx, x, CW));
+    if (slLines.length <= sentences.length) break;
+  }
+  const slLH = Math.round(slSize * 1.4);
+  let sy = 1690 - ((slLines.length - 1) * slLH) / 2;
+  for (const line of slLines) {
+    ctx.fillText(line, CX, sy);
+    sy += slLH;
   }
 
-  // Footer
-  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(PAD, 1688);
-  ctx.lineTo(PAD + CW, 1688);
-  ctx.stroke();
-  ctx.fillStyle = C.ash;
+  // Domain only
+  ctx.fillStyle = hexA(C.ash, 0.75);
   ctx.font = `500 32px ${FONT}`;
-  ctx.fillText(STORY_FOOTER, PAD, 1744, CW);
+  ctx.fillText(o.url, CX, 1810, CW);
 
   return canvas;
 }
 
 export async function renderStoryBlob(o: StoryOptions): Promise<Blob> {
   const canvas = await renderStoryCanvas(o);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'),
-  );
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'));
 }
 
 export const storyFileName = (lang: Lang) => `bishkek-breathes-story-${lang}.png`;
