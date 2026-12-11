@@ -9,8 +9,22 @@ export const PM_PER_CIGARETTE = 22;
 export const CIGARETTES_PER_PACK = 20;
 /** Heating season length in Bishkek, days per year. */
 export const WINTER_DAYS = 120;
-/** Realistic seasonal AVERAGE (not peak) PM2.5 for the heating season, µg/m³. */
-export const SEASON_BASELINE_PM25 = 115;
+/**
+ * Realistic seasonal AVERAGE (not peak) outdoor PM2.5 for the heating season, µg/m³.
+ * The simulated winter day (see typicalPm25) averages ~210 over 24 h; we use a rounded 200.
+ */
+export const SEASON_BASELINE_PM25 = 200;
+/** Cigarettes for ONE winter at the baseline, multiplier 1: 200 / 22 × 120 ≈ 1 091 (≈ 55 packs). */
+export const CIGARETTES_PER_WINTER = (SEASON_BASELINE_PM25 / PM_PER_CIGARETTE) * WINTER_DAYS;
+
+/** Effective respiratory dose of children vs adults (more air per kg of body weight, closer to the ground). */
+export const CHILD_DOSE = { toddler: 1.3, schoolkid: 1.2, teen: 1.15 } as const;
+/** Indoor PM2.5 in Bishkek homes ≈ 0.5–0.7 of outdoor (infiltration through windows and doors). */
+export const INDOOR_RATIO = 0.6;
+/** Daily walks: indoor baseline plus a share of time outdoors at full concentration. */
+export const SENIOR_WALKER = 0.8;
+/** Cardiovascular sensitivity weight: the same particles carry more risk for a weak heart. */
+export const CARDIO_WEIGHT = 1.5;
 
 export type PersonaId = 'child' | 'adult' | 'senior';
 export const PERSONAS: readonly PersonaId[] = ['child', 'adult', 'senior'];
@@ -52,9 +66,9 @@ export type OrganId = 'brain' | 'lungs' | 'heart';
 export type OrganSeverity = Record<OrganId, number>;
 
 export interface Preset {
-  /** Approximate number of heating seasons breathed in Bishkek. */
+  /** Number of heating seasons the total covers (1 = one winter; adult ranges use their midpoint). */
   winters: number;
-  /** Dose multiplier: children breathe faster and closer to the ground, time outdoors changes exposure. */
+  /** Dose multiplier vs an adult outdoors: children's respiratory dose, indoor/outdoor time, cardiovascular weight. */
   multiplier: number;
   /** 0..1 hidden-load estimate per organ, drives colour and rhythm of the silhouette. */
   severity: OrganSeverity;
@@ -62,20 +76,23 @@ export interface Preset {
 
 export const PRESETS: Record<PersonaId, readonly Preset[]> = {
   child: [
-    { winters: 3, multiplier: 1.35, severity: { brain: 0.25, lungs: 0.4, heart: 0.25 } },
-    { winters: 8, multiplier: 1.35, severity: { brain: 0.4, lungs: 0.6, heart: 0.4 } },
-    { winters: 13, multiplier: 1.35, severity: { brain: 0.5, lungs: 0.75, heart: 0.5 } },
+    // toddler: one winter; schoolkid / teen: cumulative since birth (≈ 8 and 13 winters)
+    { winters: 1, multiplier: CHILD_DOSE.toddler, severity: { brain: 0.25, lungs: 0.4, heart: 0.25 } },
+    { winters: 8, multiplier: CHILD_DOSE.schoolkid, severity: { brain: 0.4, lungs: 0.6, heart: 0.4 } },
+    { winters: 13, multiplier: CHILD_DOSE.teen, severity: { brain: 0.5, lungs: 0.75, heart: 0.5 } },
   ],
   adult: [
-    { winters: 2, multiplier: 1.1, severity: { brain: 0.25, lungs: 0.35, heart: 0.3 } },
-    { winters: 4, multiplier: 1.1, severity: { brain: 0.4, lungs: 0.55, heart: 0.45 } },
-    { winters: 20, multiplier: 1.1, severity: { brain: 0.65, lungs: 0.8, heart: 0.7 } },
+    // "1–2 winters" → 1.5, "3–5 winters" → 4, "lifelong" → 10
+    { winters: 1.5, multiplier: 1, severity: { brain: 0.25, lungs: 0.35, heart: 0.3 } },
+    { winters: 4, multiplier: 1, severity: { brain: 0.4, lungs: 0.55, heart: 0.45 } },
+    { winters: 10, multiplier: 1, severity: { brain: 0.65, lungs: 0.8, heart: 0.7 } },
   ],
   senior: [
-    // mostly indoors (×0.75), daily walks (×1.1), blood pressure / heart condition (more vulnerable, ×1.25)
-    { winters: 30, multiplier: 0.75, severity: { brain: 0.5, lungs: 0.55, heart: 0.6 } },
-    { winters: 30, multiplier: 1.1, severity: { brain: 0.6, lungs: 0.75, heart: 0.7 } },
-    { winters: 30, multiplier: 1.25, severity: { brain: 0.8, lungs: 0.8, heart: 0.95 } },
+    // Same one-winter timeframe as the toddler. Mostly home (indoor 0.6), daily walks (0.8),
+    // blood pressure / heart (indoor 0.6 × cardiovascular weight 1.5).
+    { winters: 1, multiplier: INDOOR_RATIO, severity: { brain: 0.5, lungs: 0.55, heart: 0.6 } },
+    { winters: 1, multiplier: SENIOR_WALKER, severity: { brain: 0.6, lungs: 0.75, heart: 0.7 } },
+    { winters: 1, multiplier: INDOOR_RATIO * CARDIO_WEIGHT, severity: { brain: 0.8, lungs: 0.8, heart: 0.95 } },
   ],
 };
 
@@ -86,8 +103,7 @@ export interface PresetLoad {
 }
 
 export function presetLoad(preset: Preset): PresetLoad {
-  const perDay = dailyCigarettes(SEASON_BASELINE_PM25) * preset.multiplier;
-  const cigarettes = perDay * WINTER_DAYS * preset.winters;
+  const cigarettes = CIGARETTES_PER_WINTER * preset.multiplier * preset.winters;
   return {
     cigarettes: Math.round(cigarettes),
     packs: Math.max(5, Math.round(cigarettesToPacks(cigarettes) / 5) * 5),
